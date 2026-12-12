@@ -1,0 +1,98 @@
+Sansan FilmLab — independent derivative application
+Date: 2026-12-12 (Asia/Shanghai)
+New application source: GPL-3.0-or-later.
+
+Upstream: https://github.com/JamesQiu2005/SpektraLab
+Pinned commit: cb4a6ef8c8041dfd54b3993c35f37f46c991ca22
+0.6.0: Engine and product resources from the 2.4.3 release line plus post-release
+main, including development datasheet profiles and aliases. Retained the original
+34 profiles. Generated stock index, device buffer bridge, display cache and new
+optics controls. Video-only workspace, shot ratings and versions, grouped copy,
+offline media relinking and separate XML projects. Build uses Python 3.9+.
+Prior upstream baseline: dca8a5ced445ef90c37c0e5f961a601f9eea0193
+SpektraLab engine by Hanze Qiu, based on spektrafilm by Andrea Volpato.
+Reference: https://github.com/andreavolpato/spektrafilm
+See Vendor/license/LICENSE and Vendor/license/SPEKTRAFILM_LICENSE.txt.
+
+Changes:
+1. New SwiftUI/AppKit desktop video application, AVFoundation player and export queue.
+2. GPU library can compile the bundled concatenated original Metal sources at runtime,
+   using MathModeSafe and MathFloatingPointFunctionsPrecise; original math probe remains mandatory.
+   Change in Vendor/engine/src/gpu/metal_gpu.cpp. No shader math modified.
+3. Thread-local per-frame seed, mixed into the original stochastic sequence,
+   in Vendor/engine/src/pipeline/pipeline.cpp; exported sl_set_frame_seed C function.
+4. SPK_V2_REFERENCE_OPTICAL=1 selects upstream's optical printing implementation,
+   so manual enlarger exposure and filtration remain effective. Product defaults enabled.
+   SPK_CHECKPOINT_MODE=off avoids photo-oriented disk checkpoints for video frames.
+5. Swift Core Image post-processing, explicit Rec.709 video output tags,
+   owned copies of engine frame buffers, bounded preview resolution.
+6. Bundled profiles and LUTs are unchanged. Product profiles copied alongside upstream profiles.
+   These remain CC BY-SA 4.0. The product-profile notice travels inside the app.
+7. New app name/icon/layout; no affiliation or endorsement by upstream authors.
+
+Build:
+Apple silicon Mac, macOS 15+ and current Apple Command Line Tools.
+Run ./build.sh. The result is ad-hoc signed, not Developer ID signed or notarized.
+The app is self-contained; no installed SpektraLab, Python, ffmpeg, or network connection is
+required at runtime. ffmpeg is used only to generate external verification fixtures.
+All corresponding application and modified engine sources are included here.
+
+Version 0.2.0 additions:
+8. AVVideoCompositing with native input buffers, thread-safe live grade state,
+   serial bounded rendering and manual linear-light decoding / tagged output encoding.
+9. Camera Log reference tables generated with Colour Science 0.4.6 (BSD-3-Clause);
+   full reference names, matrices, curve domain and license in ColorResources.
+   Reproducible generator in Tools/bake_color.py. No Python runtime dependency.
+10. PQ/HLG input and 10-bit HEVC/ProRes HDR output, explicitly documented SDR monitoring.
+11. Single-click same-frame film browser, separate bottom media strip, optional histogram,
+    film border styles and output aspect ratios shared by preview and export.
+12. Correct upstream channel_model "bw" detection and compatible paper pairing;
+    serial export snapshots, failure recovery, cancellation cleanup and sync undo.
+13. Still thumbnails, scopes and PNG snapshots use macOS CoreMedia709 monitoring,
+    matching the video player's interpretation rather than the different ITUR_709 ICC profile.
+
+Version 0.3.0 additions:
+14. Audit against installed SpektraLab 1.3.4 and its official tag fd891c6bc5eb350387602deb5c1ef9b6dcdab948.
+15. Nonmodal NSPanel histogram, explicit output canvas bounds/dimensions, stronger material selection,
+    compact border controls, live split comparison, preview magnification and resolution correction.
+16. Expose upstream real overscan (10 gates), stable camera/frame seeds, fog/leaks/edge text,
+    date imprint, film physical sizes, independent grain/halation/anti-halation/glare switches,
+    digital intermediate, scan film, material dynamic range and scene latitude/meter API.
+17. Add post-print WB/brightness, master wheel, RGB/luma/per-channel curve UI and 90-degree/flip framing.
+    Curve channel implementation uses linear segments; not the photo app's arbitrary-point spline.
+18. Resolve derived_from catalog entries, including upstream CineStill 800T profile, without modifying
+    measured materials. Set 40 CC filter scale for new grades; old grades keep scale 1 until converted.
+19. Versioned additive settings preserve pre-0.3 grades. New controls have pixel and export verification.
+
+Version 0.4.0 additions:
+20. Add opt-in arbitrary-point PCHIP-style curves (RGB/luma/R/G/B, up to 64 points/channel),
+    one shared evaluator for UI and GPU lookup tables; legacy curve fields remain untouched.
+21. Add normalized free crop with cancel/apply, draggable edges/corners and straighten with auto-fill.
+22. Native AVFoundation HDR monitoring with explicit PQ/HLG composition tags, display eligibility
+    and EDR headroom reporting; monitor choice does not change saved grading/export parameters.
+23. FCPXML and FCP7 XML batch handoff plus same-format roundtrip of source edit structures;
+    new media/sequence identities, output mappings, missing-export refusal and safe staging.
+24. Preserve nonzero source timecode in roundtrip MOV by native passthrough audio/video remux.
+    No external transcoder is required. Original footage and upstream film material data are unchanged.
+
+Version 0.4.1 reliability changes:
+- Validate actual displayed sample timestamps and counts, including VFR, B-frame reorder and edit-list offsets, independently from XML frame-grid units.
+- Correct AVFoundation terminal video hold caused by a longer audio track or a terminal presentation interval counted twice through bounded in-place moov edit-list/tkhd updates on a staged copy. Encoded video and audio packets are unchanged. QuickTime specification: https://developer.apple.com/documentation/quicktime-file-format/edit_atom/edit_list_atom
+- Atomic per-clip handoff journal with frozen grades and source/output file stamps; restart/cancel/failed-XML recovery revalidates completed media before reuse. Invalid recovery media is re-encoded.
+- Retain fully encoded but unverified media separately, duration-weighted progress, encoder stall timeout, disk-space checks, cancellable bounded-memory passthrough remux.
+- Rational duration metadata and cumulative frame-grid rounding prevent per-clip rounding drift in long batch XML sequences.
+- No grading model, default parameter, color transform, film profile, or rendering algorithm changes.
+- Build into an isolated bundle before replacing the delivery bundle.
+
+Version 0.5.0 project workspace:
+- Independent UUID-addressed project files, atomic active-project pointer and compatibility snapshot; exact backup before migrating an older autosave.
+- Split the current XML project's referenced clips from the legacy unrelated library without changing clip IDs or grade values. XML import always creates a new project; old mixed project files are also partitioned on open.
+- Project-local grading, XML template, resume-task path and export ownership; selection/history/preview caches reset on switch and asynchronous updates are scoped to the originating project.
+- Promote the editing workflow to the primary 剪辑工程 entry, add a project browser, naming, switching, visible context bar and direct return action.
+- Keep grading/rendering algorithms and existing parameters unchanged. Preserve export frame/audio integrity checks and fault recovery.
+
+Version 0.5.1 Jianying FCP import:
+- FCPXML now includes project/sequence/spine as well as event assets.
+- Added a clearly named Jianying FCPXML output and corrected host guidance.
+- Mixed-rate duration uses cumulative frame-boundary rounding.
+- Grade parameters and render pipeline are unchanged.

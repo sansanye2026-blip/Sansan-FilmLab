@@ -1,0 +1,11 @@
+.DS_Store
+._*
+/Build/
+*.app/
+*.app.previous-*/
+.filmlab-build.*/
+.venv/
+__pycache__/
+*.pyc
+*.filmlab
+/Verification/
